@@ -37,73 +37,8 @@ export function judgeRelease(inp, minDeliberate = 0.35, maxDeliberate = 2.80) {
   return { verdict: "select", feedback: "" };
 }
 
-function S(label, text = null, tone = "default") {
-  return { label, tone, say: text || (label.charAt(0).toUpperCase() + label.slice(1)) };
-}
-
-// ------------------------------------------------------------ colour theme
-// Every slot carries a `tone`. The UI paints it with toneStyle(tone, dark), so colours live in one place.
-export const THEME = {
-  light: {
-    default:   { bg: "#FFFFFF", fg: "#14213D", edge: "#C9D3EA", hi: "#2563EB" },
-    yes:       { bg: "#D7F6E3", fg: "#0B5A2B", edge: "#22C55E", hi: "#16A34A" },
-    no:        { bg: "#FFDADA", fg: "#7F1D1D", edge: "#EF4444", hi: "#DC2626" },
-    help:      { bg: "#E11D48", fg: "#FFFFFF", edge: "#FB7185", hi: "#BE123C" },
-    need:      { bg: "#D5F5F1", fg: "#0F5F59", edge: "#14B8A6", hi: "#0D9488" },
-    feel:      { bg: "#E9DEFF", fg: "#4C2A94", edge: "#A78BFA", hi: "#7C3AED" },
-    spell:     { bg: "#FFE7CF", fg: "#7A3300", edge: "#FB923C", hi: "#EA580C" },
-    menu:      { bg: "#DCE8FF", fg: "#12337A", edge: "#60A5FA", hi: "#2563EB" },
-    mild:      { bg: "#E3F8D2", fg: "#2F5D0B", edge: "#84CC16", hi: "#65A30D" },
-    moderate:  { bg: "#FFF0C2", fg: "#6B4B00", edge: "#F5B301", hi: "#D97706" },
-    severe:    { bg: "#FFD9D2", fg: "#7A1A0B", edge: "#F97316", hi: "#DC2626" },
-    back:      { bg: "#EEF1F6", fg: "#4B5568", edge: "#CBD2DF", hi: "#64748B" },
-    more:      { bg: "#E6EAF2", fg: "#334155", edge: "#94A3B8", hi: "#475569" },
-    confirm:   { bg: "#C9F4DA", fg: "#0B5A2B", edge: "#16A34A", hi: "#15803D" },
-    cancel:    { bg: "#EEF1F6", fg: "#4B5568", edge: "#CBD2DF", hi: "#64748B" },
-    vowel:     { bg: "#FFE3CC", fg: "#7A3300", edge: "#FF8A3D", hi: "#F97316" },
-    consonant: { bg: "#DCE8FF", fg: "#12337A", edge: "#60A5FA", hi: "#2563EB" },
-    digit:     { bg: "#EADFFF", fg: "#4C2A94", edge: "#A78BFA", hi: "#7C3AED" },
-    punct:     { bg: "#D5F5F1", fg: "#0F5F59", edge: "#14B8A6", hi: "#0D9488" },
-    space:     { bg: "#E6EAF2", fg: "#334155", edge: "#94A3B8", hi: "#475569" },
-    toggle:    { bg: "#FFF0C2", fg: "#6B4B00", edge: "#F5B301", hi: "#D97706" },
-    speak:     { bg: "#C9F4DA", fg: "#0B5A2B", edge: "#22C55E", hi: "#16A34A" },
-    exit:      { bg: "#EEF1F6", fg: "#4B5568", edge: "#CBD2DF", hi: "#64748B" },
-    delete:    { bg: "#FFD9E0", fg: "#7F1237", edge: "#F43F5E", hi: "#E11D48" },
-    delword:   { bg: "#FBD6F0", fg: "#78165E", edge: "#E879F9", hi: "#C026D3" },
-  },
-  dark: {
-    default:   { bg: "#1B2540", fg: "#F2F5FF", edge: "#3A4A78", hi: "#6AA0FF" },
-    yes:       { bg: "#14472B", fg: "#D7F6E3", edge: "#4ADE80", hi: "#22C55E" },
-    no:        { bg: "#5B1D22", fg: "#FFE1E1", edge: "#F87171", hi: "#EF4444" },
-    help:      { bg: "#E11D48", fg: "#FFFFFF", edge: "#FDA4AF", hi: "#FB7185" },
-    need:      { bg: "#0F4A47", fg: "#D5F5F1", edge: "#2DD4BF", hi: "#14B8A6" },
-    feel:      { bg: "#3A2A6E", fg: "#EADFFF", edge: "#A78BFA", hi: "#8B5CF6" },
-    spell:     { bg: "#5C3210", fg: "#FFE7CF", edge: "#FB923C", hi: "#F97316" },
-    menu:      { bg: "#1D3E85", fg: "#DCE8FF", edge: "#60A5FA", hi: "#3B82F6" },
-    mild:      { bg: "#2D5314", fg: "#E3F8D2", edge: "#A3E635", hi: "#84CC16" },
-    moderate:  { bg: "#5C4300", fg: "#FFF0C2", edge: "#FBBF24", hi: "#F59E0B" },
-    severe:    { bg: "#6B1D12", fg: "#FFD9D2", edge: "#FB923C", hi: "#EF4444" },
-    back:      { bg: "#232C45", fg: "#C3CCE0", edge: "#475582", hi: "#94A3B8" },
-    more:      { bg: "#2A3555", fg: "#D4DBEE", edge: "#5A6A99", hi: "#94A3B8" },
-    confirm:   { bg: "#14472B", fg: "#D7F6E3", edge: "#4ADE80", hi: "#22C55E" },
-    cancel:    { bg: "#232C45", fg: "#C3CCE0", edge: "#475582", hi: "#94A3B8" },
-    vowel:     { bg: "#5C3210", fg: "#FFE3CC", edge: "#FF8A3D", hi: "#FB923C" },
-    consonant: { bg: "#1D3E85", fg: "#DCE8FF", edge: "#60A5FA", hi: "#3B82F6" },
-    digit:     { bg: "#3A2A6E", fg: "#EADFFF", edge: "#A78BFA", hi: "#8B5CF6" },
-    punct:     { bg: "#0F4A47", fg: "#D5F5F1", edge: "#2DD4BF", hi: "#14B8A6" },
-    space:     { bg: "#2A3555", fg: "#D4DBEE", edge: "#5A6A99", hi: "#94A3B8" },
-    toggle:    { bg: "#5C4300", fg: "#FFF0C2", edge: "#FBBF24", hi: "#F59E0B" },
-    speak:     { bg: "#14472B", fg: "#D7F6E3", edge: "#4ADE80", hi: "#22C55E" },
-    exit:      { bg: "#232C45", fg: "#C3CCE0", edge: "#475582", hi: "#94A3B8" },
-    delete:    { bg: "#5B1D33", fg: "#FFE1E8", edge: "#FB7185", hi: "#F43F5E" },
-    delword:   { bg: "#5A1D4A", fg: "#FBD6F0", edge: "#E879F9", hi: "#D946EF" },
-  },
-};
-
-/** Colours for a slot: { bg, fg, edge, hi } (hi = highlight / selection colour). */
-export function toneStyle(tone, dark = false) {
-  const set = dark ? THEME.dark : THEME.light;
-  return set[tone] || set.default;
+function S(label, text = null) {
+  return { label, say: text || (label.charAt(0).toUpperCase() + label.slice(1)) };
 }
 
 function buildSpeller() {
@@ -150,11 +85,10 @@ function buildPain() {
       items: sites.map(([site, phrase]) => ({
         label: site,
         say: `I have ${sev.toLowerCase()} pain in ${phrase}`,
-        tone: sev.toLowerCase(),
         log: { name: "Pain", severity: sev, range: rng, site },
       })),
     };
-    pain.items.push({ label: `${sev} (${rng})`, tone: sev.toLowerCase(), goto: where });
+    pain.items.push({ label: `${sev} (${rng})`, goto: where });
   }
   return pain;
 }
@@ -163,117 +97,62 @@ export function buildMenuTree() {
   const needs = {
     label: "I need",
     items: [
-      S("Suction", "Please suction my mouth, I have secretions", "need"),
-      S("Mask / ventilator", "Please check my mask or ventilator", "need"),
-      S("Reposition", "Please change my position", "need"),
-      S("Medication", "I would like my medication", "need"),
-      S("Water", "I would like some water", "need"),
-      S("Toilet", "I need the toilet", "need"),
-      S("Mouth care", "Please clean my mouth", "need"),
-      S("Too hot", "I am too hot", "need"),
-      S("Too cold", "I am too cold", "need"),
-      S("Itch", "I have an itch, please scratch", "need"),
-      S("Hungry", "I am hungry", "need"),
-      S("Nurse / doctor", "Please ask the nurse or doctor to see me", "need"),
+      S("Suction", "Please suction my mouth, I have secretions"),
+      S("Mask / ventilator", "Please check my mask or ventilator"),
+      S("Reposition", "Please change my position"),
+      S("Medication", "I would like my medication"),
+      S("Water", "I would like some water"),
+      S("Toilet", "I need the toilet"),
+      S("Mouth care", "Please clean my mouth"),
+      S("Too hot", "I am too hot"),
+      S("Too cold", "I am too cold"),
+      S("Itch", "I have an itch, please scratch"),
+      S("Hungry", "I am hungry"),
+      S("Nurse / doctor", "Please ask the nurse or doctor to see me"),
     ],
   };
   const pain = buildPain();
   const feel = {
     label: "I feel",
     items: [
-      { label: "Breathing problem", alert: "BREATHING", tone: "help" },
-      { label: "In pain", goto: pain, tone: "severe" },
-      S("Tired", "I am tired", "feel"),
-      S("Anxious", "I feel anxious", "feel"),
-      S("Dizzy", "I feel dizzy", "feel"),
-      S("Nauseous", "I feel sick", "feel"),
-      S("Low mood", "I am feeling very low", "feel"),
-      S("I am OK", "I am okay", "feel"),
-      S("Thank you", "Thank you", "feel"),
+      { label: "Breathing problem", alert: "BREATHING" },
+      { label: "In pain", goto: pain },
+      S("Tired", "I am tired"),
+      S("Anxious", "I feel anxious"),
+      S("Dizzy", "I feel dizzy"),
+      S("Nauseous", "I feel sick"),
+      S("Low mood", "I am feeling very low"),
+      S("I am OK", "I am okay"),
+      S("Thank you", "Thank you"),
     ],
   };
   const spell = buildSpeller();
-  const kbd = { label: "Keyboard", kbd: true, items: [] };
   const menu = {
     label: "Menu",
     items: [
-      { label: "I need", tone: "need", goto: needs },
-      { label: "I feel", tone: "feel", goto: feel },
-      { label: "Spell", tone: "spell", goto: spell, alt: kbd },   // alt = full keyboard, used when menu.keyboard is true
+      { label: "I need", goto: needs },
+      { label: "I feel", goto: feel },
+      { label: "Spell", goto: spell },
     ],
   };
   const home = {
     label: "Home",
     items: [
-      S("Yes", "Yes", "yes"),
-      S("No", "No", "no"),
-      { label: "Call help", alert: "HELP", tone: "help" },
-      { label: "Menu", tone: "menu", goto: menu },
+      S("Yes", "Yes"),
+      S("No", "No"),
+      { label: "Call help", alert: "HELP" },
+      { label: "Menu", goto: menu },
     ],
   };
-  return { home, menu, needs, feel, pain, spell, kbd };
+  return { home, menu, needs, feel, pain, spell };
 }
 
-const BACK = { label: "Back", kind: "back", tone: "back" };
-
-// ------------------------------------------------------------ full keyboard
-// Grid is 7 x 4 (vision-math.js). Slot order matches KBD_RECTS: 28 keys, then Exit, Speak, Delete, Delete word.
-// Two pages share the same grid: "abc" (A-Z, space, 123) and "num" (digits, punctuation, space, ABC).
-const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
-const VOWELS = new Set("aeiou");
-const DIGITS = "1234567890".split("");
-const MARKS = [".", ",", "?", "!", "'", '"', "-", ":", ";", "(", ")", "/", "@", "&", "+", "="];
-export const KBD_SENTENCE_END = /(^|[.!?]\s+)$/;
-
-export function kbdSlots(node, page = "abc", shift = false) {
-  const stay = (extra) => ({ after: node, ...extra });
-  const key = (label, tone, extra, icon = null) => ({ label, kind: "item", tone, icon, item: { label, tone, ...stay(extra) } });
-  const keys = [];
-  if (page === "abc") {
-    for (const c of LETTERS) {
-      const ch = shift ? c.toUpperCase() : c;
-      keys.push(key(ch, VOWELS.has(c) ? "vowel" : "consonant", { append: ch }));
-    }
-    keys.push(key("Space", "space", { space: true }, "space"));
-    keys.push(key("123", "toggle", { toggle: true }));
-  } else {
-    for (const c of DIGITS) keys.push(key(c, "digit", { append: c }));
-    for (const c of MARKS) keys.push(key(c, "punct", { append: c }));
-    keys.push(key("Space", "space", { space: true }, "space"));
-    keys.push(key("ABC", "toggle", { toggle: true }));
-  }
-  const head = [
-    { label: "Exit", kind: "item", tone: "exit", icon: "back", item: { label: "Exit", home: true } },
-    { label: "Speak", kind: "item", tone: "speak", icon: "speak", item: { label: "Speak", tone: "speak", ...stay({ speakBuffer: true }) } },
-    { label: "Delete", kind: "item", tone: "delete", icon: "delete", item: { label: "Delete", tone: "delete", ...stay({ delete: true }) } },
-    { label: "Delete word", kind: "item", tone: "delword", icon: "delword", item: { label: "Delete word", tone: "delword", ...stay({ delword: true }) } },
-  ];
-  return [...keys, ...head]; // length === KBD_N
-}
-
-/** Apply a typing result from Menu.select to the text buffer. */
-export function applyEdit(buffer, res) {
-  switch (res.kind) {
-    case "append": return buffer + res.payload;
-    case "space": return buffer === "" || buffer.endsWith(" ") ? buffer : buffer + " ";
-    case "delete": return buffer.slice(0, -1);
-    case "delword": return buffer.replace(/\s*\S+\s*$/, "");
-    default: return buffer;
-  }
-}
+const BACK = { label: "Back", kind: "back" };
 
 export class Menu {
-  constructor(root, { keyboard = true } = {}) {
+  constructor(root) {
     this.root = root;
-    this.keyboard = keyboard; // Spell opens the full keyboard when true, the 3-step speller when false
-    this.kbdPage = "abc";
-    this.shift = false;
     this.reset();
-  }
-
-  /** Call whenever the typed text changes: the next letter is a capital at the start or after . ? ! */
-  setBuffer(text) {
-    this.shift = KBD_SENTENCE_END.test(text || "");
   }
 
   reset() {
@@ -294,14 +173,13 @@ export class Menu {
     if (this.pending) {
       return [
         null,
-        { label: "Confirm", kind: "confirm", tone: "confirm", dwell: CONFIRM_FACTOR, sub: ALERTS[this.pending] },
-        { label: "Cancel", kind: "cancel", tone: "cancel" },
+        { label: "Confirm", kind: "confirm", dwell: CONFIRM_FACTOR, sub: ALERTS[this.pending] },
+        { label: "Cancel", kind: "cancel" },
         null,
       ];
     }
     const node = this.node;
-    if (node.kbd) return kbdSlots(node, this.kbdPage, this.shift);
-    const mk = (it) => ({ label: it.label, kind: "item", tone: it.tone || "default", item: it });
+    const mk = (it) => ({ label: it.label, kind: "item", item: it });
     const items = node.items;
     const isRoot = this.stack.length === 1;
     let cap = node.cap || (isRoot ? 4 : 3);
@@ -316,7 +194,7 @@ export class Menu {
       const pages = Math.ceil(items.length / per);
       this.page = ((this.page % pages) + pages) % pages;
       items.slice(this.page * per, (this.page + 1) * per).forEach((it, i) => { out[i] = mk(it); });
-      out[cap - 1] = { label: `More ${this.page + 1} of ${pages}`, kind: "more", tone: "more" };
+      out[cap - 1] = { label: `More ${this.page + 1} of ${pages}`, kind: "more" };
     }
     if (hasBack) out[3] = BACK;
     return out;
@@ -352,14 +230,8 @@ export class Menu {
       this.pending = it.alert;
       return { kind: "alert_request", payload: it.alert };
     }
-    if (it.toggle) {
-      this.kbdPage = this.kbdPage === "abc" ? "num" : "abc";
-      return { kind: "nav", payload: null };
-    }
     if (it.goto) {
-      const target = it.alt && this.keyboard ? it.alt : it.goto;
-      if (target.kbd) this.kbdPage = "abc";
-      this.stack.push(target);
+      this.stack.push(it.goto);
       this.page = 0;
       return { kind: "nav", payload: null };
     }
@@ -367,7 +239,6 @@ export class Menu {
     if (it.say) res = { kind: "say", payload: it.say, log: it.log || null };
     else if (it.append) res = { kind: "append", payload: it.append };
     else if (it.space) res = { kind: "space", payload: null };
-    else if (it.delword) res = { kind: "delword", payload: null };
     else if (it.delete) res = { kind: "delete", payload: null };
 
     if (it.after) {
